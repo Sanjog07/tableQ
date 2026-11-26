@@ -386,11 +386,15 @@ button:disabled{cursor:not-allowed}
 .rc.pol{grid-column:1/-1}
 .rc.pol ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
 @media(max-width:760px){.rc.pol ul{grid-template-columns:minmax(0,1fr)}.rv{grid-template-columns:52px minmax(0,1fr) auto}.rv .hb{grid-column:2/-1;justify-self:start}}
-@media(max-width:1060px){.stage{grid-template-columns:minmax(0,1fr)}.phone{position:static}.who.d{justify-content:center}.cmp .wrap{grid-template-columns:minmax(0,1fr)}.hs{height:720px}}
+@media(max-width:1060px){.stage{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0}.who.d{justify-content:center}.cmp .wrap{grid-template-columns:minmax(0,1fr)}.hs{height:720px}}
 @media(max-width:760px){.two,.rg{grid-template-columns:minmax(0,1fr)}.queues{grid-template-columns:minmax(0,1fr)}.rc li{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media(max-width:520px){.hin{padding:12px}.lid{padding:14px 6px 6px;border-radius:14px 14px 4px 4px}.bar{grid-template-columns:90px minmax(0,1fr) 56px}.phone{height:700px}.hs{height:640px}}
 @media(max-width:390px){.phone{border-radius:44px;padding:7px}.screen{border-radius:37px}.ovl{inset:7px;border-radius:37px}}
 @media(prefers-reduced-motion:reduce){.nc,.toast,.bar .fl,.ringw .rf,.sw i,.sw i::after,.tg,.tg::after{transition:none}}
+.alinks{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.alink{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.alink:hover{background:var(--acc-d)}
+.howto>p a{color:var(--acc);font-weight:600}
 
 /* ---------- standalone app shell ---------- */
 .dbar{position:sticky;top:0;z-index:20;background:#ffffffe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -401,8 +405,8 @@ button:disabled{cursor:not-allowed}
 .dlogo span{display:block;color:var(--mute);font-size:12px}
 .dbar .ctrl{box-shadow:none;padding:4px}
 .dbar .btn,.dbar .ctrl select{min-height:36px}
-.olink{color:var(--acc);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
-.olink:hover{text-decoration:underline}
+.olink{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 14px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.olink:hover{background:var(--acc-d)}
 .solo{max-width:1360px;margin:0 auto;padding:20px max(3vw,12px) 28px}
 .hint{max-width:640px;margin:16px auto 0;text-align:center;color:var(--mute);font-size:13px}
 .phone{position:relative;top:0}
