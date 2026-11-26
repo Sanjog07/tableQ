@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TableQ for Cafés · Host app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE clean consumer food-app polish (think Indian food-delivery apps): white, airy, one warm accent
+   IDEA a café's waitlist, as a guest app and a restaurant-partner console
+   PICTURE a phone with photo-style café banners beside a clean partner dashboard on a laptop
+   COLOUR white and soft greys; one tomato-orange accent; green only for "free/ready"; amber only for "held"
+   TYPE Plus Jakarta Sans display + Inter text
+   LAYOUT laptop: phone left, laptop right, rules + comparison below; narrow: stacked */
+:root{color-scheme:light;--bg:#f5f5f6;--w:#fff;--ink:#1c1c1e;--ink2:#3a3a3c;--mute:#6b6b70;--mute2:#9a9aa0;--line:#ececee;--soft:#f6f6f7;
+--acc:#2f6bed;--acc-t:#edf3ff;--acc-d:#1f55d1;--grn:#1ba672;--grn-t:#e8f7f0;--amb:#b26a00;--amb-t:#fff4e2;
+--lime:#1ba672;--butter:#f2a93b;--sky:#d5d5da;--clean:#ececee;
+--sh:0 1px 2px rgba(20,20,30,.05),0 8px 24px rgba(20,20,30,.06);--sh2:0 1px 3px rgba(20,20,30,.08)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0;font-weight:700}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ic{flex:none;display:inline-block;vertical-align:-3px}
+.top{padding:22px max(4vw,16px) 4px}
+.wrap{max-width:1360px;margin:0 auto}
+.tb{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px}
+.mark{width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center;color:#fff;font:800 19px "Plus Jakarta Sans",Inter,sans-serif;flex:none}
+.mark.sm{width:34px;height:34px;border-radius:9px;font-size:14px}
+.logo h1{font-size:clamp(24px,3vw,30px);font-weight:800}
+.logo p{margin:0;color:var(--mute);font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--w);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--sh2)}
+.clock{font:700 16px "Plus Jakarta Sans",Inter,sans-serif;white-space:nowrap;padding:0 10px;font-variant-numeric:tabular-nums}
+.btn{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--w);font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff;min-width:80px}
+.btn.go:hover{background:var(--acc-d)}
+.ctrl select{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--w);padding:0 8px;font-weight:500}
+.hint{color:var(--mute);margin:12px 0 0;font-size:14px;max-width:110ch}
+.stage{max-width:1360px;margin:0 auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:372px minmax(0,1fr);gap:44px;align-items:start}
+.who{display:flex;align-items:baseline;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.who b{font:700 15px "Plus Jakarta Sans",Inter,sans-serif}
+.who span{color:var(--mute);font-size:13px}
+.chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap;letter-spacing:.01em}
+.chip.d{background:var(--acc-t);color:var(--acc-d)}
+.chip.h{background:#ececf2;color:#44445a}
+/* ---------- phone ---------- */
+.phone{width:360px;max-width:100%;height:740px;border-radius:50px;background:#1c1c1e;padding:9px;box-shadow:0 0 0 1px #00000010,0 30px 60px -28px rgba(20,20,30,.45);position:sticky;top:12px;margin:0 auto}
+.screen{height:100%;border-radius:42px;background:var(--w);color:var(--ink);overflow:hidden auto;position:relative;scrollbar-width:none;padding-bottom:74px}
+.screen::-webkit-scrollbar{display:none}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 8px 30px;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;position:sticky;top:0;z-index:3;background:#ffffffeb;backdrop-filter:blur(8px)}
+.sbar.over{position:absolute;left:0;right:0;background:transparent;backdrop-filter:none;pointer-events:none}
+.sbr{display:flex;align-items:center;gap:6px}
+.bat{width:22px;height:11px;border:1.5px solid var(--ink);border-radius:3px;position:relative;display:inline-block}
+.bat::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:var(--ink);border-radius:1px}
+.ovl{position:absolute;inset:9px;border-radius:42px;overflow:hidden;pointer-events:none;z-index:6}
+.notch{width:92px;height:26px;background:#1c1c1e;border-radius:999px;position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:3}
+.app{padding:6px 16px 20px}
+.ah{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+.ah h2{font-size:20px}
+.m{font-size:13px;color:var(--mute)}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--w);display:grid;place-items:center;flex:none;padding:0}
+.back.fl{position:absolute;left:14px;top:46px;z-index:4;box-shadow:var(--sh2);border:0}
+.loc{display:flex;gap:10px;align-items:center;margin:4px 0 12px}
+.pinb{color:var(--acc)}
+.loc b{display:block;font:700 17px "Plus Jakarta Sans",Inter,sans-serif}
+.loc span{font-size:12px;color:var(--mute)}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:18px}
+.seg button{flex:1;min-height:34px;border:0;border-radius:9px;background:transparent;font-size:12px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--w);color:var(--ink);box-shadow:var(--sh2)}
+.sh{font-size:18px}
+.sub2{margin:2px 0 14px;font-size:13px;color:var(--mute)}
+.small{font-size:12px;color:var(--mute);margin:0}
+.cc{display:block;width:100%;text-align:left;border:0;background:var(--w);border-radius:18px;padding:0;margin-bottom:16px;box-shadow:var(--sh);overflow:hidden}
+.ban{position:relative;height:118px}
+.ban>svg{width:100%;height:100%;display:block}
+.ovp{position:absolute;left:10px;bottom:10px;background:var(--w);color:var(--ink);border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;display:flex;gap:5px;align-items:center;box-shadow:var(--sh2)}
+.ovp.grn{color:var(--grn)}
+.ovp.acc{color:var(--acc)}
+.ovr{position:absolute;right:10px;top:10px;background:#1c1c1ecc;color:#fff;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600}
+.ccb{padding:10px 12px 12px}
+.r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cc h3{font-size:16px}
+.rt{display:inline-flex;align-items:center;gap:3px;background:var(--grn);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;white-space:nowrap}
+.wr{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}
+.wr b{color:var(--ink);font-weight:700}
+.ctr{text-align:center}
+.cban{position:relative;height:150px;margin:-46px 0 0}
+.cban>svg{width:100%;height:100%;display:block}
+.cname{font-size:22px}
+.live{border:1px solid var(--line);border-radius:16px;padding:12px;margin:14px 0 18px}
+.lh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-bottom:10px}
+.lh .m{margin-left:auto;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 3px var(--grn-t)}
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lgrid div{background:var(--soft);border-radius:10px;padding:8px;font-size:11px;color:var(--mute)}
+.lgrid b{display:block;font:700 16px "Plus Jakarta Sans",Inter,sans-serif;color:var(--ink);white-space:nowrap;margin:2px 0}
+.lgrid small{font-size:11px}
+.sec h3{font-size:17px;margin-bottom:12px}
+.fld{display:grid;gap:8px;margin-bottom:16px}
+.fld>label,.fld>span{font-weight:600;font-size:14px}
+.fld input[type=text]{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--w)}
+.fld input[type=text]:focus{border-color:var(--acc);outline:none}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips button{min-width:40px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--w);padding:0 10px;font-size:14px;font-weight:600}
+.pchips button.on{border-color:var(--acc);background:var(--acc-t);color:var(--acc-d)}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--w);padding:12px;margin-bottom:16px}
+.trow b{display:block;font-size:14px}
+.trow span{font-size:12px;color:var(--mute)}
+.tg{width:40px;height:24px;border-radius:999px;background:#d8d8dd;position:relative;flex:none;transition:background .2s}
+.tg::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px #0003}
+.trow.on .tg{background:var(--acc)}
+.trow.on .tg::after{left:18px}
+.cbar{position:sticky;bottom:0;margin:0 -16px -20px;padding:12px 16px 14px;background:var(--w);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;z-index:2}
+.cbar b{display:block;font:700 15px "Plus Jakarta Sans",Inter,sans-serif;white-space:nowrap}
+.cbar span{font-size:12px;color:var(--mute);white-space:nowrap}
+.cbar .cta{width:auto;flex:1;min-width:0}
+.cta{min-height:48px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;width:100%;padding:0 14px}
+.cta:hover:not(:disabled){background:var(--acc-d)}
+.cta:disabled{background:#e6e6ea;color:var(--mute2)}
+.cta.sec{background:var(--w);color:var(--ink);border:1px solid var(--line)}
+.lnk{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--acc);font-weight:600;font-size:14px}
+.lnk.red{color:#d93a3a}
+.lnk:disabled{color:var(--mute2)}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+.callout{display:flex;gap:10px;background:var(--amb-t);color:#7a4a00;border-radius:14px;padding:12px;margin-bottom:14px}
+.callout b{display:block;font-size:14px;color:#5f3a00}
+.callout p{margin:2px 0 0;font-size:13px}
+.qcard{border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center;margin-bottom:14px}
+.qcard.ok{background:var(--grn-t);border-color:#cdeedd}
+.tagp{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:var(--acc-t);color:var(--acc-d);border-radius:999px;padding:4px 10px}
+.tagp.g{background:var(--w);color:var(--grn)}
+.ringw{position:relative;width:176px;height:176px;margin:12px auto 6px}
+.ringw svg{width:100%;height:100%}
+.ringw .rt{fill:none;stroke:#efeff2;stroke-width:10}
+.qcard.ok .ringw .rt{stroke:#ffffffaa}
+.ringw .rf{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s}
+.rin{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rin b{font:800 36px/1 "Plus Jakarta Sans",Inter,sans-serif;white-space:nowrap}
+.rin span{font-size:12px;color:var(--mute);margin-top:4px}
+.qready{margin:0;font-size:14px;color:var(--ink2)}
+.tl{list-style:none;padding:0;margin:0 0 14px;border:1px solid var(--line);border-radius:16px;padding:6px 12px}
+.tl li{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);padding:8px 0;border-top:1px solid var(--line)}
+.tl li:first-child{border-top:0}
+.tl li i{width:18px;height:18px;border-radius:50%;border:1.5px solid #d4d4d9;flex:none;display:grid;place-items:center;color:#fff}
+.tl li.on{color:var(--ink);font-weight:600}
+.tl li.on i{background:var(--grn);border-color:var(--grn)}
+.tl em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute);font-weight:500;white-space:nowrap}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.facts div{background:var(--soft);border-radius:12px;padding:10px}
+.facts span{font-size:12px;color:var(--mute)}
+.facts b{display:block;font:700 16px "Plus Jakarta Sans",Inter,sans-serif;white-space:nowrap}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--w);font-size:18px;font-weight:600}
+.step b{font:700 20px "Plus Jakarta Sans",Inter,sans-serif;min-width:2ch;text-align:center}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.modal{background:var(--soft);border-radius:14px;padding:14px;margin-top:4px}
+.modal p{margin:0 0 10px;font-size:14px}
+.emptyst{text-align:center;padding:40px 16px;color:var(--mute)}
+.emptyst .ic{color:var(--mute2)}
+.emptyst b{display:block;color:var(--ink);font-size:16px;margin:10px 0 4px}
+.emptyst p{margin:0 0 16px;font-size:13px}
+.bnav{position:absolute;left:0;right:0;bottom:0;height:70px;background:#ffffffef;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 10px 14px;pointer-events:auto;z-index:2}
+.bnav button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute2)}
+.bnav button.on{color:var(--acc)}
+.bi{position:relative;display:block}
+.badge{position:absolute;top:-6px;right:-10px;min-width:17px;height:17px;border-radius:999px;background:var(--acc);color:#fff;font:700 10px/17px Inter,sans-serif;font-style:normal;padding:0 4px;text-align:center;border:2px solid #fff;box-sizing:content-box}
+.bdot{position:absolute;top:-2px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--grn);border:2px solid #fff}
+.toast{position:absolute;left:10px;right:10px;top:42px;background:#fffffff7;backdrop-filter:blur(12px);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:10px 12px;font-size:13px;box-shadow:0 12px 30px -10px rgba(20,20,30,.35);transform:translateY(calc(-100% - 60px));transition:transform .4s cubic-bezier(.2,.9,.3,1.1);display:flex;gap:10px;pointer-events:auto;text-align:left;z-index:4}
+.toast.show{transform:none}
+.nh{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);font-weight:600;margin-bottom:1px}
+.nc{position:absolute;inset:0;bottom:70px;background:var(--bg);pointer-events:auto;transform:translateY(-102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);padding:44px 12px 16px;overflow:auto;scrollbar-width:none;z-index:1}
+.nc.open{transform:none}
+.nch{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 2px}
+.nch h3{font-size:22px}
+.xb{width:36px;height:36px;border-radius:50%;border:0;background:var(--w);display:grid;place-items:center;box-shadow:var(--sh2)}
+.nsub{font-size:12px;color:var(--mute);margin:0 4px 12px}
+.ni{display:flex;gap:10px;background:var(--w);border-radius:16px;padding:10px 12px;margin-bottom:8px;font-size:13px;box-shadow:var(--sh2);position:relative}
+.ni.new::before{content:"";position:absolute;left:-2px;top:14px;width:4px;height:20px;border-radius:2px;background:var(--acc)}
+/* ---------- laptop (host) ---------- */
+.lid{background:#1c1c1e;border-radius:18px 18px 4px 4px;padding:20px 12px 12px;position:relative;box-shadow:0 0 0 1.5px #c9c9cf,0 24px 50px -30px rgba(20,20,30,.5)}
+.cam{position:absolute;top:7px;left:50%;width:6px;height:6px;border-radius:50%;background:#3a3a3e;transform:translateX(-50%)}
+.base{height:14px;margin:0 -3%;background:linear-gradient(#e4e4e8,#c8c8ce);border-radius:2px 2px 12px 12px;position:relative;box-shadow:0 12px 20px -14px rgba(20,20,30,.5)}
+.base::before{content:"";position:absolute;left:50%;top:0;width:110px;height:5px;transform:translateX(-50%);background:#b4b4bb;border-radius:0 0 7px 7px}
+.hs{background:var(--bg);color:var(--ink);border-radius:6px;height:780px;overflow:hidden auto;scrollbar-width:thin}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:var(--w);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute);position:sticky;top:0;z-index:2}
+.appbar b{color:var(--ink);display:flex;align-items:center;gap:8px;font-weight:700}
+.appbar .mark{width:24px;height:24px;border-radius:7px;font-size:12px}
+.appbar b em{font-style:normal;font-weight:500;color:var(--mute);font-size:12px;background:var(--soft);border-radius:5px;padding:1px 6px}
+.hin{padding:18px 20px 22px}
+.hh{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hh h2{font-size:22px}
+.hh .sub{color:var(--mute);font-size:13px}
+.hh select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--w);padding:0 10px;font-weight:600}
+.sws{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sw{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--w);font-weight:600;font-size:13px}
+.sw i{width:34px;height:20px;border-radius:999px;background:#d8d8dd;position:relative;flex:none;transition:background .2s}
+.sw i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 2px #0003}
+.sw.on i{background:var(--grn)}
+.sw.on i::after{left:16px}
+.sw.red.on i{background:#e5484d}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));background:var(--w);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.kpi{padding:12px 14px;border-left:1px solid var(--line);margin-left:-1px}
+.kpi span{font-size:12px;color:var(--mute);display:block}
+.kpi b{font:700 22px "Plus Jakarta Sans",Inter,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.spot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--acc-t);border:1px solid #cddcff;border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.spot b{color:var(--acc-d)}
+.spot .big{font:700 20px "Plus Jakarta Sans",Inter,sans-serif;white-space:nowrap}
+.spot .sub{color:var(--mute);font-size:12px}
+.hsec{margin-bottom:16px}
+.hsec h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.hsec h3 span{font:500 12px Inter,sans-serif;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin:-2px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.floor{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-auto-flow:dense;gap:8px;background:var(--w);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tbl{border-radius:12px;padding:8px 10px;min-height:84px;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--ink2);background:var(--w)}
+.tbl.c6{grid-column:span 2}
+.tbl b{font:700 14px "Plus Jakarta Sans",Inter,sans-serif;color:var(--ink)}
+.tbl .seats{display:flex;gap:3px;margin:3px 0}
+.tbl .seats i{width:8px;height:8px;border-radius:50%;background:#e2e2e6}
+.tbl .seats i.f{background:#5a5a62}
+.tbl.free{background:var(--grn-t);border-color:#bfe8d5;color:var(--grn)}
+.tbl.free b{color:var(--grn)}
+.tbl.free .seats i{background:#bfe8d5}
+.tbl.held{background:var(--amb-t);border-color:#f5d9a8;color:var(--amb)}
+.tbl.held .seats i{background:#f5d9a8}
+.tbl.occupied{background:#f3f3f5;border-color:#f3f3f5}
+.tbl.cleaning{background:repeating-linear-gradient(135deg,#f6f6f7 0 6px,#fff 6px 12px);color:var(--mute2);border-style:dashed}
+.tbl.mine{box-shadow:0 0 0 2px var(--acc)}
+.tbl small{line-height:1.3}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.card{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.sg:first-child{border-top:0;padding-top:0}
+.sg p{margin:0;font-size:13px}
+.sg .why{font-size:12px;color:var(--mute)}
+.hb{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--w);font-weight:600;white-space:nowrap;font-size:13px}
+.hb:hover{background:var(--soft)}
+.hb.am{background:var(--acc);border-color:var(--acc);color:#fff}
+.walk{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.walk .hb{min-width:38px;padding:0 8px}
+.queues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qcol{background:var(--w);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:110px}
+.qcol h4{font-size:14px;display:flex;justify-content:space-between;gap:6px;margin-bottom:4px}
+.qcol h4 span{color:var(--mute);font:500 12px Inter,sans-serif;white-space:nowrap}
+.qi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.qi:first-of-type{border-top:0}
+.qi .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qi .t{color:var(--mute);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qi .tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:11px;border-radius:5px;padding:1px 6px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.call{background:var(--amb-t);color:var(--amb);font-weight:600}
+.tag.flex{background:var(--grn-t);color:var(--grn)}
+.tag.skip{background:var(--acc-t);color:var(--acc-d)}
+.qi.me .n{color:var(--acc)}
+.empty{color:var(--mute);font-size:13px;padding:2px 0;margin:0}
+.log{list-style:none;margin:0;padding:12px 14px;font-size:13px;display:grid;gap:5px;background:var(--w);border:1px solid var(--line);border-radius:14px}
+.log li{color:var(--mute)}
+.log li b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;margin-right:8px}
+/* ---------- rules + comparison ---------- */
+.rules{max-width:1360px;margin:0 auto;padding:8px max(4vw,16px) 44px}
+.rules h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:4px}
+.rules>p{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rc{background:var(--w);border:1px solid var(--line);border-radius:18px;padding:18px}
+.rc h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.rc ul{margin:0;padding:0;list-style:none;display:grid;gap:0}
+.rc li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:12px;font-size:14px;border-top:1px solid var(--line);padding:10px 0}
+.rc li:first-child{border-top:0;padding-top:0}
+.rc li b{font-weight:600}
+.rc li span{color:var(--mute)}
+.cmp{background:var(--w);border-top:1px solid var(--line);padding:clamp(28px,4vw,52px) max(4vw,16px)}
+.cmp .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:36px;align-items:start}
+.cmp h2{font-size:clamp(24px,3vw,32px)}
+.cmp p{color:var(--mute);max-width:56ch}
+.metric{margin-bottom:18px}
+.metric:last-child{margin-bottom:0}
+.metric h4{margin:0 0 6px;font:600 14px Inter,sans-serif}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;gap:10px;align-items:center;margin-bottom:6px;font-size:13px;color:var(--mute)}
+.bar .tr{display:block;height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar .fl{display:block;height:100%;border-radius:999px;background:#c9c9cf;transition:width .5s}
+.bar.m .fl{background:var(--acc)}
+.bar.m{color:var(--ink);font-weight:600}
+.bar .v{text-align:right;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fine{font-size:13px}
+.foot{max-width:1360px;margin:0 auto;padding:18px max(4vw,16px) 28px;color:var(--mute);font-size:13px}
+.tag0{font-size:12px;font-weight:700;color:var(--acc-d);background:var(--acc-t);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.gl{background:var(--w);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.gl span{font-size:12px;font-weight:700;color:var(--acc-d)}
+.gl p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+.gl.me{background:#1c1c1e;border-color:#1c1c1e}
+.gl.me span{color:#9db8ff}
+.gl.me p{color:#e7e7ea}
+.snav{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.snav a{font-size:13px;font-weight:600;color:var(--acc-d);background:var(--w);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;white-space:nowrap}
+.snav a:hover{border-color:var(--acc)}
+.howto{max-width:1360px;margin:0 auto;padding:18px max(4vw,16px) 0}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.howto h2{font-size:clamp(20px,2.4vw,26px)}
+.howto>p{margin:0;background:var(--acc-t);border:1px solid #cddcff;border-radius:14px;padding:10px 14px;font-size:14px;color:var(--ink2)}
+.think{max-width:1360px;margin:0 auto;padding:8px max(4vw,16px) 36px}
+.think>h2{font-size:clamp(22px,2.6vw,28px);margin:22px 0 4px}
+.think>p.sub{color:var(--mute);margin:0 0 16px;max-width:80ch}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.box{background:var(--w);border:1px solid var(--line);border-radius:18px;padding:18px}
+.box h3{font-size:16px;margin-bottom:10px}
+.ev{display:grid;gap:12px}
+.ev div{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:12px;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}
+.ev div:first-child{border-top:0;padding-top:0}
+.ev b{font:800 19px "Plus Jakarta Sans",Inter,sans-serif;color:var(--acc-d);white-space:nowrap}
+.ev span{font-size:14px;color:var(--ink2)}
+.ev small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.pp{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pp li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-size:14px;color:var(--ink2);padding:8px 10px;border-radius:12px}
+.pp li.top{background:var(--acc-t)}
+.pp li b{color:var(--ink)}
+.prio{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;white-space:nowrap;align-self:start;background:var(--soft);color:var(--mute)}
+.pp li.top .prio{background:var(--acc);color:#fff}
+.user .role{font-size:12px;font-weight:700;color:var(--mute)}
+.user.pr{border:2px solid var(--acc)}
+.user.pr .role{color:var(--acc-d)}
+.user h3{margin:4px 0 6px}
+.user p{margin:0 0 8px;font-size:14px;color:var(--ink2)}
+.user q{display:block;font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px;quotes:none}
+.why{margin-top:14px;background:#1c1c1e;color:#e7e7ea;border-radius:16px;padding:14px 16px;font-size:14px}
+.why b{color:#fff}
+.rice{width:100%;border-collapse:collapse;font-size:14px}
+.rice th{font-size:12px;color:var(--mute);font-weight:700;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.rice th:first-child,.rice td:first-child{text-align:left}
+.rice td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rice td:first-child{white-space:normal;font-weight:600}
+.rice tr.v1 td:last-child{color:var(--acc-d);font-weight:800}
+.ph{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px}
+.ph.a{background:var(--acc-t);color:var(--acc-d)}
+.ph.b{background:var(--amb-t);color:var(--amb)}
+.tw{overflow-x:auto}
+.rnote{margin:12px 0 0;font-size:13px;color:var(--mute)}
+.sc2 h3{display:flex;align-items:center;gap:8px}
+.sc2 h3 i{width:10px;height:10px;border-radius:50%}
+.sc2 ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.sc2 li{font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px}
+.sc2 li:first-child{border-top:0;padding-top:0}
+.sc2 li b{display:block;color:var(--ink)}
+.mrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.mrow div{background:#1c1c1e;color:#fff;border-radius:18px;padding:16px 18px}
+.mrow span{font-size:12px;color:#9db8ff;font-weight:700}
+.mrow b{display:block;font:700 19px "Plus Jakarta Sans",Inter,sans-serif;margin:2px 0}
+.mrow p{margin:0;font-size:13px;color:#c9c9cf}
+.risk{display:grid;gap:10px}
+.risk div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.risk div:first-child{border-top:0;padding-top:0}
+.risk span{color:var(--mute)}
+.risk span b{display:block;color:var(--ink)}
+.risk em{font-style:normal;color:var(--ink2)}
+.risk em::before{content:"How I'd handle it: ";font-weight:700;color:var(--acc-d)}
+@media(max-width:900px){.glance{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g3,.mrow{grid-template-columns:minmax(0,1fr)}.risk div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(max-width:520px){.glance{grid-template-columns:minmax(0,1fr)}.rice{font-size:13px}.rice th,.rice td{padding:7px 6px}}
+.tbl.reserved{background:var(--acc-t);border-color:#bcd0ff;color:var(--acc-d)}
+.tbl.reserved .seats i{background:#bcd0ff}
+.tbl.over small{color:#d93a3a;font-weight:700}
+.tag.rm{border:1px dashed #d4d4d9;background:var(--w);cursor:pointer;color:#d93a3a}
+.rv{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;row-gap:4px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.rv:first-child{border-top:0;padding-top:0}
+.rv b{font-variant-numeric:tabular-nums}
+.rv small{display:block;color:var(--mute);font-size:11px}
+.rs{font-size:11px;font-weight:600;border-radius:5px;padding:2px 7px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.rs.held{background:var(--acc-t);color:var(--acc-d)}
+.rs.waitTable{background:var(--amb-t);color:var(--amb)}
+.rs.seated{background:var(--grn-t);color:var(--grn)}
+.hb.ex{width:100%;margin-top:8px;white-space:normal;text-align:left;min-height:40px;padding:6px 12px;border-style:dashed;color:var(--acc-d)}
+.rs.short{background:var(--amb-t);color:var(--amb)}
+.rb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rwhy{grid-column:2/-1;font-style:normal;font-size:12px;color:var(--mute);margin-top:-4px}
+.rs.noshow{background:#fde8e8;color:#c62f2f}
+.radd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.radd>span{font-size:13px;font-weight:600;margin-right:4px}
+.hb.on{border-color:var(--acc);background:var(--acc-t);color:var(--acc-d)}
+.rc.pol{grid-column:1/-1}
+.rc.pol ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+@media(max-width:760px){.rc.pol ul{grid-template-columns:minmax(0,1fr)}.rv{grid-template-columns:52px minmax(0,1fr) auto}.rv .hb{grid-column:2/-1;justify-self:start}}
+@media(max-width:1060px){.stage{grid-template-columns:minmax(0,1fr)}.phone{position:static}.who.d{justify-content:center}.cmp .wrap{grid-template-columns:minmax(0,1fr)}.hs{height:720px}}
+@media(max-width:760px){.two,.rg{grid-template-columns:minmax(0,1fr)}.queues{grid-template-columns:minmax(0,1fr)}.rc li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(max-width:520px){.hin{padding:12px}.lid{padding:14px 6px 6px;border-radius:14px 14px 4px 4px}.bar{grid-template-columns:90px minmax(0,1fr) 56px}.phone{height:700px}.hs{height:640px}}
+@media(max-width:390px){.phone{border-radius:44px;padding:7px}.screen{border-radius:37px}.ovl{inset:7px;border-radius:37px}}
+@media(prefers-reduced-motion:reduce){.nc,.toast,.bar .fl,.ringw .rf,.sw i,.sw i::after,.tg,.tg::after{transition:none}}
+
+/* ---------- standalone app shell ---------- */
+.dbar{position:sticky;top:0;z-index:20;background:#ffffffe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dbi{max-width:1360px;margin:0 auto;padding:8px max(3vw,12px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.dlogo{display:flex;align-items:center;gap:10px}
+.dlogo .mark{width:34px;height:34px;border-radius:10px;font-size:15px}
+.dlogo b{display:block;font:700 15px "Plus Jakarta Sans",Inter,sans-serif}
+.dlogo span{display:block;color:var(--mute);font-size:12px}
+.dbar .ctrl{box-shadow:none;padding:4px}
+.dbar .btn,.dbar .ctrl select{min-height:36px}
+.olink{color:var(--acc);font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.olink:hover{text-decoration:underline}
+.solo{max-width:1360px;margin:0 auto;padding:20px max(3vw,12px) 28px}
+.hint{max-width:640px;margin:16px auto 0;text-align:center;color:var(--mute);font-size:13px}
+.phone{position:relative;top:0}
+.hs{height:calc(100vh - 150px);min-height:560px}
+@media(max-width:900px){
+  .solo{padding:0}.hint{display:none}
+  .lid{padding:0;border-radius:0;box-shadow:none;background:none}.cam,.base{display:none}
+  .hs{height:auto;min-height:0;border-radius:0;overflow:visible}
+  .appbar{position:static}
+}
+</style>
+</head>
+<body>
+<header class="dbar"><div class="dbi">
+  <div class="dlogo"><div class="mark">Q</div><div><b>TableQ for Cafés</b><span>Host app · demo</span></div></div>
+  <div class="ctrl" role="group" aria-label="Demo clock">
+      <span class="clock" id="clock">Sat 12:25 PM</span>
+      <button class="btn go" id="play" data-a="play">Play</button>
+      <button class="btn" data-a="step">+5 min</button>
+      <select id="speed" aria-label="Clock speed"><option value="1000">1 min/s</option><option value="400" selected>2.5 min/s</option><option value="150">6 min/s</option></select>
+      <button class="btn" data-a="reset">Reset</button>
+    </div>
+  <a class="olink" href="../diner/" target="_blank" rel="noopener">Open the diner app <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="solo">
+  <div class="laptop"><div class="lid"><i class="cam"></i><div class="hs">
+    <div class="appbar"><b><span class="mark">Q</span>TableQ for Cafés <em>Partner</em></b><span id="hostClock">Sat 12:25 PM</span></div>
+    <div class="hin"><div class="hh"><div><h2 id="hostTitle">Brew Theory</h2><div class="sub" id="hostSub"></div></div><select id="hostCafe" aria-label="Choose café"></select></div>
+    <div id="hostBody"></div></div>
+  </div></div><div class="base"></div></div>
+  <p class="hint">Open the diner app in another tab or window of this browser and both stay in sync. Guests who join on the phone show up in these queues.</p>
+</main>
+<script>
+{
+const D=false;
+const AVG={2:46,4:56,6:66},CLEAN=3,GRACE=10,EXT=5,CAP=4,RANGE=5,PUSH=12,RHOLD=15,RLATE=15;
+const SRC=['Dineout','District','Phone'];
+const NAMES=['Ananya','Rohan','Priya','Arjun','Kavya','Vikram','Sneha','Aditya','Meera','Karthik','Diya','Rahul','Ishaan','Nisha','Farhan','Pooja','Siddharth','Tanvi','Neha','Varun','Aarav','Zoya','Harsh','Lakshmi','Manish','Ritika','Sameer','Divya','Kabir','Anjali','Naveen','Shreya','Joel','Fatima','Gautam','Bhavna'];
+const LAYOUTS={brew:[[2,6],[4,5],[6,2]],saffron:[[2,4],[4,6],[6,2]],loaf:[[2,8],[4,3],[6,1]]};
+const CAFES=[{id:'brew',name:'Brew Theory',area:'Indiranagar',rate:.31,last:15*60+30,col:'#ffd23f'},{id:'saffron',name:'The Saffron Table',area:'Koramangala',rate:.3,last:15*60+45,col:'#9bd4ff'},{id:'loaf',name:'Little Loaf Bakehouse',area:'HSR Layout',rate:.27,last:15*60+15,col:'#b8f35a'}];
+const LOCS={indi:{label:'Indiranagar',d:{brew:1.2,saffron:3.4,loaf:6.8}},kora:{label:'Koramangala',d:{brew:4.1,saffron:.8,loaf:3.6}},wf:{label:'Whitefield',d:{brew:11.5,saffron:13.2,loaf:14.1}}};
+const LEADS=[5,10,15,20,30];
+const makeRng=s=>()=>{s=s*16807%2147483647;return (s-1)/2147483646};
+let SEED=7;const R=()=>{SEED=SEED*16807%2147483647;return (SEED-1)/2147483646};
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const bucket=s=>s<=2?2:s<=4?4:6;
+const bl=b=>b===2?'1–2':b===4?'3–4':'5–6';
+const randSize=r=>{const x=r();return x<.05?1:x<.5?2:x<.62?3:x<.88?4:x<.95?5:6};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const $=q=>document.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=m=>{const h=Math.floor(m/60)%24,mm=String(m%60).padStart(2,'0');return `${h%12||12}:${mm} ${h<12?'AM':'PM'}`};
+const hm=m=>fmt(m).replace(/ [AP]M/,'');
+const wtxt=e=>e<=2?'Now':`~${Math.ceil(e/5)*5} min`;
+const grp=n=>n+(n===1?' group':' groups');
+const ACTIVE=['waiting','called','onway'];
+
+let S,C;
+function init(){
+  SEED=7;
+  S={now:12*60+25,playing:false,auto:true,host:'brew',view:'list',vc:'brew',loc:'indi',you:null,msgs:[],pid:0,form:{size:2,flex:false,lead:null,name:'Sanjog'},confirm:false,unread:0,nc:false,rf:{size:4,mins:30},speed:400,leader:null};
+  C=CAFES.map(d=>{
+    const c={...d,paused:false,tables:[],queue:[],log:[],res:[],st:{waits:[],err:[],ns:0,rns:0,uS:0,uN:0}};
+    let n=1;
+    for(const [cap,k] of LAYOUTS[d.id])for(let i=0;i<k;i++){const e=S.now+ri(2,AVG[cap]);c.tables.push({id:'T'+n++,cap,status:'occupied',size:Math.max(1,cap-ri(0,1)),endAt:e,expAt:e,cleanUntil:0,held:null,res:null})}
+    c.seats=c.tables.reduce((a,t)=>a+t.cap,0);
+    [[13*60+10,4],[13*60+25,2],[13*60+40,6],[13*60+55,4],[14*60+20,2],[14*60+45,4]].forEach(([at,sz],i)=>addRes(c,at,sz,SRC[i%3]));
+    return c});
+  for(let i=0;i<35;i++)tick();
+}
+const cafe=id=>C.find(c=>c.id===id);
+const km=c=>LOCS[S.loc].d[c.id];
+const waiting=c=>c.queue.filter(p=>p.status==='waiting').sort((a,b)=>a.joinedAt-b.joinedAt||a.id-b.id);
+const youP=()=>S.you?cafe(S.you.c).queue.find(p=>p.id===S.you.id):null;
+const youActive=()=>{const p=youP();return p&&ACTIVE.includes(p.status)?p:null};
+function log(c,t){c.log.unshift({t:S.now,text:t});c.log=c.log.slice(0,6)}
+function msg(text){const m={t:S.now,text,id:S.msgs.length};S.msgs.unshift(m);S.unread++;if(D){TQ.push(m);toasted=m.id}pumpToast();updSbar();if(S.nc)renderNC()}
+
+function avail(t){if(t.status==='free')return 0;if(t.status==='cleaning')return Math.max(0,t.cleanUntil-S.now);if(t.status==='held')return 5+AVG[t.cap]+CLEAN;if(t.status==='reserved'||t.shortFor)return Math.max(0,t.resAt-S.now)+AVG[t.cap]+CLEAN;return (S.now>=t.expAt?5:t.expAt-S.now)+CLEAN}
+function estPos(c,b,pos,flex){
+  const ts=c.tables.filter(t=>t.cap===b).map(avail).sort((x,y)=>x-y),n=ts.length;
+  let e=ts[(pos-1)%n]+Math.floor((pos-1)/n)*(AVG[b]+CLEAN);
+  if(flex)e*=.85;return Math.max(0,Math.round(e))}
+const posOf=(c,p)=>waiting(c).filter(q=>bucket(q.size)===bucket(p.size)).indexOf(p)+1;
+function withRes(c,b,pos,flex){const e0=estPos(c,b,pos,flex),k=resAhead(c,b,e0);return k?estPos(c,b,pos+k,flex):e0}
+function est(c,p){const n=posOf(c,p);return withRes(c,bucket(p.size),n||waiting(c).filter(q=>bucket(q.size)===bucket(p.size)).length+1,p.flex)}
+function estNext(c,size,flex){const b=bucket(size);return withRes(c,b,waiting(c).filter(q=>bucket(q.size)===b).length+1,flex)}
+
+function addRes(c,at,size,src,name){const r={id:++S.pid,name:name||NAMES[ri(0,NAMES.length-1)],size,at,src,status:'upcoming',tables:[],off:ri(-6,9),miss:R()<.12,arrived:false};c.res.push(r);c.res.sort((a,b)=>a.at-b.at);return r}
+const RLIVE=['upcoming','waitTable','held','short'];
+const SHORTMIN=18;
+function freeAt(t){if(t.status==='occupied')return (S.now>=t.expAt?S.now+5:t.expAt)+CLEAN;if(t.status==='cleaning')return t.cleanUntil;if(t.status==='held')return S.now+5+AVG[t.cap]+CLEAN;return Infinity}
+const protOpen=r=>S.now>=r.at-AVG[bucket(r.size)];
+function resAhead(c,b,e){return c.res.filter(r=>bucket(r.size)===b&&(r.status==='upcoming'||r.status==='waitTable')&&r.at-AVG[b]<=S.now+e).length}
+/* would giving away a free table leave a protected booking with nowhere to sit? */
+function needsHold(c,r){const cap=bucket(r.size);
+  const comp=c.res.filter(x=>(x.status==='upcoming'||x.status==='waitTable')&&bucket(x.size)===cap&&x.at<=r.at&&protOpen(x)).sort((a,b)=>a.at-b.at);
+  const f=c.tables.filter(t=>t.cap===cap&&['occupied','cleaning','held'].includes(t.status)&&!t.shortFor).map(freeAt).sort((a,b)=>a-b);
+  for(let k=0;k<comp.length;k++)if(!(f[k]<=comp[k].at-5))return true;
+  return false}
+function holdFor(c,r,why){const fit=c.tables.filter(t=>t.status==='free'&&t.cap>=r.size).sort((a,b)=>(bucket(r.size)===b.cap)-(bucket(r.size)===a.cap)||a.cap-b.cap)[0];
+  if(!fit)return false;fit.status='reserved';fit.res=r.id;fit.resAt=r.at;r.tables=[fit.id];r.status='held';r.why=why;log(c,`${fit.id} kept for ${r.name}'s ${hm(r.at)} booking (${r.size}): ${why}`);return true}
+function pushFor(c,r){const f=c.tables.filter(t=>t.status==='free'&&t.cap<r.size);let best=null;
+  for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++){const s=f[i].cap+f[j].cap;if(s>=r.size&&(!best||s<best.s))best={s,ts:[f[i],f[j]]}}
+  if(!best)return false;best.ts.forEach(t=>{t.status='reserved';t.res=r.id;t.resAt=r.at});r.tables=best.ts.map(t=>t.id);r.status='held';r.why='backup: two tables pushed together';log(c,`${r.tables.join('+')} pushed together for ${r.name}'s late-running booking`);return true}
+function seatRes(c,r){const dur=AVG[bucket(r.size)]+ri(-8,8),over=R()<.2?ri(6,14):0;
+  c.tables.filter(t=>r.tables.includes(t.id)&&t.status==='reserved').forEach(t=>{t.status='occupied';t.size=Math.min(t.cap,r.size);t.expAt=S.now+dur;t.endAt=t.expAt+over;t.res=null;t.you=false});
+  r.status='seated';log(c,`Seated booking ${r.name} (${r.size}) at ${r.tables.join('+')}${S.now<r.at?', early':S.now>r.at?`, ${S.now-r.at} min after booking time`:''}`)}
+function resNoShow(c,r){c.tables.forEach(t=>{if(t.res===r.id&&t.status==='reserved'){t.status='free';t.res=null}if(t.shortFor===r.id)t.shortFor=null});r.status='noshow';c.st.rns++;log(c,`${r.name}'s ${hm(r.at)} booking released after ${RLATE} min: no-show`)}
+function shortSeat(c,r){const t=c.tables.find(x=>x.res===r.id&&x.status==='reserved');if(!t||r.at-S.now<SHORTMIN)return 'gap';
+  const g=waiting(c).find(p=>p.walk&&!p.you&&p.size<=t.cap&&bucket(p.size)===t.cap)||waiting(c).find(p=>p.walk&&!p.you&&p.size<=t.cap);if(!g)return 'none';
+  g.status='seated';g.seatedAt=S.now;g.calledAt=S.now;c.st.waits.push(S.now-g.joinedAt);
+  t.status='occupied';t.size=g.size;t.expAt=r.at-3;t.endAt=t.expAt+(R()<.25?ri(2,6):0);t.shortFor=r.id;t.res=null;r.status='short';r.why=`lent to ${g.name} until ${hm(t.expAt)}`;
+  log(c,`Short-seated walk-in ${g.name} (${g.size}) at ${t.id}, agreed to leave by ${hm(t.expAt)}; table returns to ${r.name}'s ${hm(r.at)} booking`);return 'ok'}
+function stepRes(c){for(const r of [...c.res].sort((a,b)=>a.at-b.at)){
+  if(!RLIVE.includes(r.status))continue;
+  const cap=bucket(r.size);
+  if(r.status==='upcoming'&&S.now>=r.at-RHOLD)r.status='waitTable';
+  if(!r.miss&&!r.arrived&&S.now>=r.at+r.off&&r.status!=='upcoming'){r.arrived=true;r.arrAt=S.now;if(r.status!=='held')log(c,`${r.name} (booking) arrived; next fitting table goes to them first`)}
+  if(r.status==='upcoming'&&protOpen(r)&&c.tables.some(t=>t.status==='free'&&t.cap>=r.size)&&needsHold(c,r))holdFor(c,r,`no other ${cap}-seat table frees before ${hm(r.at-5)}`);
+  if(r.status==='waitTable'||(r.status==='short'&&r.arrived)){
+    if(r.status==='short'&&c.tables.some(t=>t.status==='free'&&t.cap>=r.size)){c.tables.forEach(t=>{if(t.shortFor===r.id)t.shortFor=null})}
+    if(!holdFor(c,r,r.arrived?'guest is here: first free table that fits':'15-minute hold window')&&r.arrived&&S.now>=r.arrAt+3)pushFor(c,r);
+    if(r.status!=='held'&&r.arrived&&!r.told&&S.now>=Math.max(r.at,r.arrAt)+2){r.told=true;log(c,`${r.name}'s table is running late: guest told about a short wait and offered a drink on the house`)}}
+  if(r.status==='held'&&r.arrived)seatRes(c,r);
+  else if(!r.arrived&&S.now>=r.at+RLATE)resNoShow(c,r)}}
+function addParty(c,size,o={}){
+  const p={id:++S.pid,name:o.name||NAMES[ri(0,NAMES.length-1)],size,flex:o.flex??R()<.3,joinedAt:S.now,status:'waiting',skips:0,you:!!o.you,walk:!!o.walk,lead:o.lead||0,delay:o.walk?0:ri(2,7),ghost:!o.you&&!o.walk&&R()<.07,alerted:false,ext:false,tables:[]};
+  c.queue.push(p);p.est0=est(c,p);p.shown=p.est0;return p}
+
+function pick(c,cap,used){
+  const w=waiting(c).filter(p=>!used.has(p.id)&&p.size<=cap);
+  const pri=w.filter(p=>p.skips>=CAP)[0];
+  if(pri)return [pri,`fairness rule: passed over ${pri.skips} times`];
+  const ex=w.filter(p=>bucket(p.size)===cap)[0];
+  if(ex)return [ex,'right size, longest wait'];
+  const sm=[...w].sort((a,b)=>(b.flex-a.flex)||a.joinedAt-b.joinedAt)[0];
+  if(sm)return [sm,`no ${bl(cap)} group waiting, next best fit`];
+  return null}
+function plan(c){
+  const out=[],uT=new Set(),uP=new Set();
+  const free=()=>c.tables.filter(t=>t.status==='free'&&!uT.has(t.id)).sort((a,b)=>a.cap-b.cap);
+  for(const t of free()){const r=pick(c,t.cap,uP);if(r){out.push({p:r[0],ts:[t],why:r[1]});uT.add(t.id);uP.add(r[0].id)}}
+  for(const p of waiting(c).filter(p=>!uP.has(p.id)).sort((a,b)=>b.skips-a.skips||a.joinedAt-b.joinedAt)){
+    if(S.now-p.joinedAt<PUSH)continue;
+    const f=free();let best=null;
+    for(let i=0;i<f.length;i++)for(let j=i+1;j<f.length;j++){const s=f[i].cap+f[j].cap;if(s>=p.size&&f[i].cap<p.size&&f[j].cap<p.size&&(!best||s<best.s))best={s,ts:[f[i],f[j]]}}
+    if(best){out.push({p,ts:best.ts,why:'pushed two tables together'});best.ts.forEach(t=>uT.add(t.id));uP.add(p.id)}}
+  return out}
+
+function call(c,p,ts,why){
+  p.status='called';p.calledAt=S.now;p.tables=ts.map(t=>t.id);
+  ts.forEach(t=>{t.status='held';t.held=p.id});
+  for(const q of waiting(c))if((q.joinedAt<p.joinedAt||(q.joinedAt===p.joinedAt&&q.id<p.id))&&q.size>p.size)q.skips++;
+  const w=S.now-p.joinedAt;c.st.waits.push(w);c.st.err.push(Math.abs(p.est0-w));
+  log(c,`Called ${p.name} (${p.size}) to ${p.tables.join('+')}: ${why}`);
+  if(p.you)msg(`<b>Your table ${p.tables.join('+')} at ${esc(c.name)} is ready.</b> Please arrive by ${fmt(S.now+GRACE)}, or it goes to the next group.`)}
+function seat(c,p){
+  p.status='seated';p.seatedAt=S.now;
+  const ts=c.tables.filter(t=>p.tables.includes(t.id)),dur=AVG[bucket(p.size)]+ri(-8,8);
+  let left=p.size;const over=R()<.2?ri(6,14):0;
+  ts.forEach(t=>{t.status='occupied';t.size=Math.min(t.cap,left);left-=t.size;t.you=p.you;t.expAt=S.now+dur;t.endAt=t.expAt+over;t.held=null});
+  log(c,`Seated ${p.name} (${p.size}) at ${p.tables.join('+')}`);
+  if(p.you){S.view='done';msg(`<b>You're seated at ${p.tables.join('+')}.</b> Enjoy your meal.`)}}
+function noShow(c,p){
+  p.status='noshow';
+  c.tables.filter(t=>p.tables.includes(t.id)).forEach(t=>{t.status='free';t.held=null});
+  c.st.ns++;log(c,`${p.name} didn't arrive in time, table released`);
+  if(p.you){S.view='noshow';msg(`<b>Your table was released.</b> You didn't arrive in time.`)}}
+
+function tick(){
+  S.now++;
+  for(const c of C){
+    if(R()<c.rate){const walk=c.paused||R()<.4;addParty(c,randSize(R),{walk,name:walk?NAMES[ri(0,NAMES.length-1)]:undefined})}
+    for(const t of c.tables){
+      if(t.status==='occupied'&&S.now>=t.endAt){t.status='cleaning';t.cleanUntil=S.now+CLEAN;t.size=0;t.you=false}
+      else if(t.status==='cleaning'&&S.now>=t.cleanUntil){const r=t.shortFor?c.res.find(x=>x.id===t.shortFor):null;
+        if(r&&r.status==='short'){t.status='reserved';t.res=r.id;t.resAt=r.at;r.tables=[t.id];r.status='held';r.why='back from short seating';log(c,`${t.id} back from short seating, kept for ${r.name}'s ${hm(r.at)} booking`)}else t.status='free';t.shortFor=null}}
+    stepRes(c);
+    for(const p of [...c.queue]){
+      if(p.status!=='called'&&p.status!=='onway')continue;
+      if(!p.you&&!p.ghost&&S.now>=p.calledAt+p.delay)seat(c,p);
+      else if(S.now>=p.calledAt+GRACE+(p.ext?EXT:0))noShow(c,p)}
+    if(S.auto||c.id!==S.host)for(const m of plan(c))call(c,m.p,m.ts,m.why);
+    c.st.uS+=c.tables.reduce((a,t)=>a+(t.status==='occupied'?t.size:0),0)/c.seats;c.st.uN++;
+    for(const p of c.queue){
+      if(!p.you||p.status!=='waiting')continue;
+      const e=est(c,p);
+      if(p.lead&&!p.alerted&&e<=p.lead){p.alerted=true;msg(`<b>Time to head out.</b> Your table at ${esc(c.name)} should be ready in about ${Math.max(1,e)} min.`)}
+      if(e>p.shown+5){msg(`<b>Your wait went up to ${wtxt(e)}.</b> A table is taking longer than expected. Don't leave yet.`);p.shown=e}else if(e<p.shown)p.shown=e}
+    c.queue=c.queue.filter(p=>ACTIVE.includes(p.status)||p.you)}}
+
+/* ---------- diner phone ---------- */
+const META={brew:{cuisine:'Café · Continental · Coffee',rating:'4.6',tone:'#f1e6d8',ink:'#8a5a36',art:'cup'},saffron:{cuisine:'North Indian · Café',rating:'4.4',tone:'#f8ead2',ink:'#b07214',art:'bowl'},loaf:{cuisine:'Bakery · Desserts',rating:'4.7',tone:'#f3e3de',ink:'#a0574a',art:'loaf'}};
+const IC={pin:'<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',star:'<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8L3.6 9.6l5.8-.8z" fill="currentColor" stroke="none"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',explore:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',queue:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',back:'<path d="M15 5l-7 7 7 7"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+const ic=(n,s=16)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+function art(c){const m=META[c.id],k=m.ink;
+  const g={cup:`<g transform="translate(206,24)" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30h56v26a24 24 0 0 1-24 24h-8A24 24 0 0 1 8 56z" fill="${k}26"/><path d="M64 38h7a12 12 0 0 1 0 24h-7"/><path d="M24 4c-4 6 4 10 0 16M40 4c-4 6 4 10 0 16"/></g>`,
+    bowl:`<g transform="translate(196,28)" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 34h92a46 32 0 0 1-92 0z" fill="${k}26"/><path d="M34 22c0-8 8-8 8-16M54 22c0-8 8-8 8-16"/><path d="M32 74h36"/></g>`,
+    loaf:`<g transform="translate(200,34)" fill="none" stroke="${k}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 66V40a26 26 0 0 1 26-26h26a26 26 0 0 1 26 26v26z" fill="${k}26"/><path d="M34 26l8 16M52 24l8 16M70 28l6 12"/></g>`}[m.art];
+  return `<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="320" height="120" fill="${m.tone}"/><circle cx="250" cy="64" r="78" fill="#ffffff55"/><circle cx="40" cy="120" r="60" fill="#ffffff40"/>${g}</svg>`}
+const freeNow=c=>c.tables.some(t=>t.status==='free')&&!waiting(c).length;
+function viewList(){
+  const y=youActive();
+  return `<div class="app">
+  <div class="loc"><span class="pinb">${ic('pin',18)}</span><div><b>${LOCS[S.loc].label}</b><span>Bengaluru · simulated location</span></div></div>
+  <div class="seg" role="group" aria-label="Your location">${Object.entries(LOCS).map(([k,l])=>`<button data-a="loc" data-l="${k}" class="${S.loc===k?'on':''}">${l.label}</button>`).join('')}</div>
+  <h2 class="sh">Busy cafés near you</h2><p class="sub2">Live wait times from each café's host screen</p>
+  ${C.map(c=>{const far=km(c)>RANGE,mine=y&&S.you.c===c.id,e=estNext(c,2),m=META[c.id];
+    const ov=mine?`<span class="ovp acc">${ic('check',13)} You're in this queue</span>`:freeNow(c)?`<span class="ovp grn">${ic('check',13)} Table free now</span>`:`<span class="ovp">${ic('clock',13)} ${wtxt(e)} wait</span>`;
+    return `<button class="cc" data-a="open" data-c="${c.id}"><div class="ban">${art(c)}${ov}${far?'<span class="ovr">Outside 5 km</span>':''}</div>
+    <div class="ccb"><div class="r1"><h3>${esc(c.name)}</h3><span class="rt">${m.rating}${ic('star',10)}</span></div>
+    <div class="m">${m.cuisine}</div><div class="m">${c.area} · ${km(c)} km · ${grp(waiting(c).length)} waiting</div>
+    <div class="wr">${[2,4,6].map(s=>`<span><b>${wtxt(estNext(c,s))}</b> for ${bl(s)}</span>`).join('')}</div></div></button>`}).join('')}
+  <p class="note ctr">Sample cafés. Ratings and waits are simulated.</p></div>`}
+function leadOpts(e){return LEADS.filter(x=>x<e)}
+function joinBlock(c){
+  const y=youActive(),e=estNext(c,S.form.size,S.form.flex);
+  if(S.form.size>6)return 'For 7 or more people, please call the café so they can arrange tables.';
+  if(y)return S.you.c===c.id?'You are already in this queue.':`You're already in the queue at ${cafe(S.you.c).name}. One active queue per phone number keeps waits honest.`;
+  if(S.now+e>c.last)return `The next table for ${bl(bucket(S.form.size))} would be after last seating (${fmt(c.last)}), so the waitlist is closed.`;
+  return ''}
+function liveHTML(c){const nr=c.res.filter(r=>RLIVE.includes(r.status)&&r.at<=S.now+60).length;return `<div class="lh"><span class="dot"></span>Live waitlist<span class="m">${grp(waiting(c).length)} waiting</span></div><div class="lgrid">${[2,4,6].map(s=>{const n=waiting(c).filter(q=>bucket(q.size)===s).length;return `<div><span>${bl(s)} people</span><b>${wtxt(estNext(c,s))}</b><small>${n} ahead</small></div>`}).join('')}</div>${nr?`<p class="small" style="margin-top:8px">Includes ${nr} booking${nr>1?'s':''} from other apps due in the next hour</p>`:''}`}
+function viewCafe(){
+  const c=cafe(S.vc),far=km(c)>RANGE,m=META[c.id],y=youActive();
+  const head=`<div class="cban">${art(c)}<button class="back fl" data-a="list" aria-label="Back">${ic('back',18)}</button></div>
+  <div class="app"><div class="r1"><h2 class="cname">${esc(c.name)}</h2><span class="rt">${m.rating}${ic('star',10)}</span></div>
+  <div class="m">${m.cuisine}</div><div class="m">${c.area} · ${km(c)} km away · last seating ${fmt(c.last)}</div>
+  <div class="live" id="cafeLive">${liveHTML(c)}</div>`;
+  if(far)return head+`<div class="callout">${ic('info',18)}<div><b>Too far to join remotely</b><p>You're ${km(c)} km away. The waitlist opens within ${RANGE} km so it only holds people who can arrive in time. You can still join at the door.</p></div></div></div>`;
+  if(c.paused)return head+`<div class="callout">${ic('info',18)}<div><b>Remote waitlist paused</b><p>The kitchen is at capacity, so ${esc(c.name)} has paused app joins for now. You can still join the line at the door.</p></div></div></div>`;
+  if(y&&S.you.c===c.id)return head+`<button class="cta" data-a="mine">See my place in line</button></div>`;
+  return head+`<div class="sec" id="joinP"><h3>Join the waitlist</h3>
+    <div class="fld"><span>How many people?</span><div class="pchips" id="pc"></div><div class="small" id="szNote"></div></div>
+    <div class="fld"><label for="jn">Name</label><input type="text" id="jn" value="${esc(S.form.name)}" maxlength="20" autocomplete="off"></div>
+    <button type="button" class="trow" data-a="flex" id="flexRow" role="switch"><div><b>Flexible seating</b><span>Bigger, shared or pushed-together tables, so you're seated sooner</span></div><i class="tg"></i></button>
+    <div class="fld" id="leadF"></div>
+    <p class="note" id="joinNote"></p></div>
+    <div class="cbar"><div><b id="cbE"></b><span id="cbS"></span></div><button type="button" class="cta" id="joinBtn" data-a="join">Join waitlist</button></div></div>`}
+function updCafe(){
+  if(!$('#cafeLive'))return;const c=cafe(S.vc);$('#cafeLive').innerHTML=liveHTML(c);
+  if(!$('#joinP'))return;
+  const e=estNext(c,Math.min(6,S.form.size),S.form.flex),blk=joinBlock(c);
+  $('#pc').innerHTML=[1,2,3,4,5,6,7].map(n=>`<button type="button" data-a="psz" data-v="${n}" class="${S.form.size===n?'on':''}" aria-pressed="${S.form.size===n}">${n===7?'7+':n}</button>`).join('');
+  $('#szNote').textContent=S.form.size>6?'Large groups need the café to rearrange tables.':`You'll join the ${bl(bucket(S.form.size))} people line.`;
+  const fr=$('#flexRow');fr.classList.toggle('on',S.form.flex);fr.setAttribute('aria-checked',S.form.flex);
+  const opts=leadOpts(e),lf=$('#leadF'),sig=S.form.size>6?'none':e<=2?'now':opts.length?opts.join(',')+'|'+S.form.lead:'soon';
+  if(lf.dataset.sig!==sig){
+    if(sig!=='none'&&sig!=='now'&&sig!=='soon'&&!opts.includes(S.form.lead)){S.form.lead=opts.filter(x=>x<=15).pop()||opts[0]}
+    lf.dataset.sig=S.form.size>6?'none':e<=2?'now':opts.length?opts.join(',')+'|'+S.form.lead:'soon';
+    if(sig==='none')lf.innerHTML='';
+    else if(sig==='now'){S.form.lead=0;lf.innerHTML='<span>Alert</span><p class="small">A table is free now, so no alert is needed. Just come over.</p>'}
+    else if(sig==='soon'){S.form.lead=0;lf.innerHTML='<span>Alert</span><p class="small">Your table should be ready in under 5 minutes. Head over as soon as you join.</p>'}
+    else lf.innerHTML=`<span>Remind me before my table is ready</span><div class="pchips">${opts.map(x=>`<button type="button" data-a="flead" data-v="${x}" class="${x===S.form.lead?'on':''}">${x} min</button>`).join('')}</div><p class="small">Only times shorter than your ${wtxt(e)} wait are shown.</p>`}
+  $('#cbE').textContent=S.form.size>6?'Call the café':e<=2?'Table free now':`${wtxt(e)} wait`;
+  $('#cbS').textContent=S.form.size>6?'7+ people':`Ready around ${fmt(S.now+e)}`;
+  const b=$('#joinBtn');b.disabled=!!blk;b.textContent=e<=2?'Get table':'Join waitlist';
+  $('#joinNote').textContent=blk||`You're ${km(c)} km away, within the ${RANGE} km range.`}
+function ring(frac,big,sub,col){const r=82,Cc=2*Math.PI*r;return `<div class="ringw"><svg viewBox="0 0 184 184" aria-hidden="true"><circle cx="92" cy="92" r="${r}" class="rt"/><circle cx="92" cy="92" r="${r}" class="rf" style="stroke:${col}" stroke-dasharray="${Cc.toFixed(1)}" stroke-dashoffset="${(Cc*(1-Math.max(0,Math.min(1,frac)))).toFixed(1)}" transform="rotate(-90 92 92)"/></svg><div class="rin"><b>${big}</b><span>${sub}</span></div></div>`}
+function viewStatus(){
+  const p=youP(),c=cafe(S.you.c),called=p.status!=='waiting';
+  const head=`<div class="app"><div class="ah"><button class="back" data-a="list" aria-label="Back">${ic('back',18)}</button><div><h2>${esc(c.name)}</h2><div class="m">Waitlist · ${p.size} ${p.size===1?'person':'people'}${p.flex?' · flexible':''}</div></div></div>`;
+  if(called){
+    const total=GRACE+(p.ext?EXT:0),left=Math.max(0,total-(S.now-p.calledAt));
+    return head+`<div class="qcard ok"><span class="tagp g">${ic('check',13)} Table ${p.tables.join('+')} is ready</span>
+    ${ring(left/total,left+' min','to reach the café','#1ba672')}
+    <p class="qready">Held for you until <b>${fmt(p.calledAt+total)}</b></p></div>
+    <div class="row2"><button class="cta sec" data-a="onway" ${p.status==='onway'?'disabled':''}>${p.status==='onway'?'On my way':"I'm on my way"}</button><button class="cta" data-a="arrive">I've arrived</button></div>
+    <button class="lnk" data-a="ext" ${p.ext?'disabled':''}>${p.ext?'5 extra minutes added':'Running late? Ask for 5 more minutes'}</button>
+    <p class="note ctr">You can ask for extra time once.</p></div>`}
+  const e=est(c,p),el=S.now-p.joinedAt,opts=leadOpts(e);
+  const steps=[['Joined the waitlist',fmt(p.joinedAt),true],['Time to head out',p.lead?`${p.lead} min before`:'—',p.alerted],['Table ready','~'+fmt(S.now+e),false],['Seated','',false]];
+  return head+`<div class="qcard"><span class="tagp">#${posOf(c,p)} in the ${bl(bucket(p.size))} people line</span>
+  ${ring(el/Math.max(1,el+e),wtxt(e),'estimated wait','#2f6bed')}
+  <p class="qready">Table ready around <b>${fmt(S.now+e)}</b></p></div>
+  <ol class="tl">${steps.map(s=>`<li class="${s[2]?'on':''}"><i>${s[2]?ic('check',11):''}</i><span>${s[0]}</span><em>${s[1]}</em></li>`).join('')}</ol>
+  <div class="facts"><div><span>Waiting so far</span><b>${el} min</b></div><div><span>Estimate at joining</span><b>${p.est0} min</b></div></div>
+  <div class="fld"><span>Remind me before my table is ready</span>${p.alerted?'<p class="small">Reminder sent. Start heading over.</p>':opts.length?`<div class="pchips">${opts.map(x=>`<button data-a="lead" data-v="${x}" class="${p.lead===x?'on':''}">${x} min</button>`).join('')}</div>`:'<p class="small">Under 5 minutes to go. Head over now.</p>'}</div>
+  <div class="fld"><span>Group size changed?</span><div class="step"><button data-a="ysz" data-d="-1" aria-label="Fewer people">−</button><b>${p.size}</b><button data-a="ysz" data-d="1" aria-label="More people">+</button></div><span class="small">You keep your ${fmt(p.joinedAt)} join time in the new line.</span></div>
+  ${S.confirm?`<div class="modal"><p>Leave the waitlist? You'll lose your place and would rejoin at the back.</p><div class="row2"><button class="cta sec" data-a="cancelNo">Stay</button><button class="cta" data-a="cancelYes">Leave</button></div></div>`:'<button class="lnk red" data-a="cancel">Leave waitlist</button>'}
+  ${!S.playing?'<p class="note ctr">Press Play at the top to run the clock.</p>':''}</div>`}
+function viewEnd(){
+  const p=youP(),c=cafe(S.you.c),ok=S.view==='done',w=p.calledAt-p.joinedAt;
+  return `<div class="app"><div class="ah"><div><h2>${ok?'Enjoy your meal':'Table released'}</h2><div class="m">${esc(c.name)} · ${p.size} ${p.size===1?'person':'people'}</div></div></div>
+  ${ok?`<div class="qcard ok">${ring(1,w+' min','actual wait','#1ba672')}<p class="qready">Seated at <b>${p.tables.join('+')}</b></p></div><div class="facts"><div><span>Estimate at joining</span><b>${p.est0} min</b></div><div><span>Time at the door</span><b>${p.seatedAt-p.calledAt} min</b></div></div><p class="note">You only left once your table was nearly ready, so most of the wait happened wherever you were.</p>`
+  :`<div class="callout">${ic('info',18)}<div><b>You didn't arrive in time</b><p>${esc(c.name)} held table ${p.tables.join('+')} for ${GRACE+(p.ext?EXT:0)} minutes, then gave it to the next group.</p></div></div>`}
+  <button class="cta" data-a="again">Find another café</button></div>`}
+function viewNoq(){return `<div class="app"><div class="ah"><h2>My queue</h2></div><div class="emptyst">${ic('queue',28)}<b>No active waitlist</b><p>Find a busy café and join its waitlist. Your place in line shows up here.</p><button class="cta" data-a="tab" data-t="explore">Explore cafés</button></div></div>`}
+const nItem=m=>`<div class="mark sm">Q</div><div><div class="nh"><span>TableQ · via WhatsApp</span><span>${hm(m.t)}</span></div>${m.text}</div>`;
+let tBusy=false,tt;
+function pumpToast(){
+  const t=$('#toast');if(!t||tBusy||!TQ.length)return;
+  if(S.nc){TQ=[];return}
+  const m=TQ.shift();tBusy=true;
+  t.innerHTML=nItem(m);t.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('show');setTimeout(()=>{tBusy=false;pumpToast()},450)},2000)}
+function renderNC(){
+  const n=$('#nc');if(!n)return;n.classList.toggle('open',S.nc);
+  n.innerHTML=`<div class="nch"><h3>Notifications</h3><button class="xb" data-a="ncClose" aria-label="Close notifications">${ic('close',18)}</button></div><p class="nsub">Alerts sent to ${esc(S.form.name||'you')} on WhatsApp (simulated)</p>
+  ${S.msgs.length?S.msgs.map((m,i)=>`<div class="ni ${i<(S.seen||0)?'new':''}">${nItem(m)}</div>`).join(''):`<div class="emptyst">${ic('bell',26)}<b>No notifications yet</b><p>Join a waitlist and your alerts will show up here.</p></div>`}`;
+  renderNav()}
+function renderNav(){if(!$('#bnav'))return;
+  const v=S.view,q=['status','done','noshow','noq'].includes(v);
+  const t=[['explore','Explore',!S.nc&&!q],['queue','My queue',!S.nc&&q],['alerts','Alerts',S.nc]];
+  $('#bnav').innerHTML=t.map(x=>`<button data-a="tab" data-t="${x[0]}" class="${x[2]?'on':''}" aria-current="${x[2]?'page':'false'}"><span class="bi">${ic(x[0]==='alerts'?'bell':x[0],20)}${x[0]==='alerts'&&S.unread?`<i class="badge">${S.unread}</i>`:''}${x[0]==='queue'&&youActive()?'<i class="bdot"></i>':''}</span>${x[1]}</button>`).join('')}
+function updSbar(){const t=$('#sbt');if(t)t.textContent=hm(S.now);renderNav()}
+function renderPhone(){
+  if(!$('#screen'))return;const el=$('#screen'),c=cafe(S.vc),key=[S.view,S.vc,S.loc,c.paused,!!youActive()].join('|');
+  if(S.view==='cafe'&&el.dataset.key===key){updSbar();return updCafe()}
+  const st=el.dataset.key&&el.dataset.key.split('|')[0]===S.view?el.scrollTop:0;
+  el.dataset.key=key;
+  const body=S.view==='list'?viewList():S.view==='cafe'?viewCafe():S.view==='status'?viewStatus():S.view==='noq'?viewNoq():viewEnd();
+  el.innerHTML=`<div class="sbar ${S.view==='cafe'?'over':''}"><span id="sbt">${hm(S.now)}</span><span class="sbr">5G <i class="bat"></i></span></div>${body}`;
+  if(S.view==='cafe')updCafe();
+  renderNav();
+  el.scrollTop=st}
+
+/* ---------- host laptop ---------- */
+function sw(a,on,label,red){return `<button class="sw ${on?'on':''} ${red?'red':''}" data-a="${a}" role="switch" aria-checked="${on}"><i></i>${label}</button>`}
+function renderHost(){if(!$('#hostBody'))return;
+  const c=cafe(S.host);
+  $('#hostTitle').textContent=c.name;
+  $('#hostSub').textContent=`${c.area} · ${c.seats} seats · last seating ${fmt(c.last)}`;
+  const occ=c.tables.reduce((a,t)=>a+(t.status==='occupied'?t.size:0),0);
+  const W=waiting(c),sug=S.auto?[]:plan(c),y=youActive(),mine=y&&S.you.c===c.id?y:null;
+  const k=[['Seats filled now',Math.round(occ/c.seats*100)+'%'],['Avg seats filled',Math.round(c.st.uS/Math.max(1,c.st.uN)*100)+'%'],['Groups waiting',W.length],['Avg wait',Math.round(avg(c.st.waits))+' min'],['Estimate off by',(c.st.err.length?'±'+Math.round(avg(c.st.err)):'–')+' min'],['No-shows',c.st.ns+c.st.rns]];
+  const tile=t=>{const p=t.held?c.queue.find(q=>q.id===t.held):null;
+    const rr=t.res?c.res.find(r=>r.id===t.res):null,ov=t.status==='occupied'&&S.now>t.expAt?S.now-t.expAt:0;
+    const sub=t.status==='reserved'?`Reserved: ${esc(rr?rr.name:'')} · ${hm(t.resAt)}`:t.shortFor&&t.status==='occupied'?`Short seat · leaves ${hm(t.expAt)}${ov?`, over ${ov} min`:''}`:ov?`${t.size}/${t.cap} · over by ${ov} min`:t.status==='free'?'Free':t.status==='held'?`Held: ${esc(p?p.name:'')} · ${p?Math.max(0,GRACE+(p.ext?EXT:0)-(S.now-p.calledAt)):0} min`:t.status==='occupied'?`${t.size}/${t.cap} · ~${Math.max(0,t.endAt-S.now)} min left`:'Cleaning';
+    const act=t.status==='occupied'?'mark cleared':t.status==='cleaning'?'mark ready':'';
+    return `<button class="tbl ${t.status} ${ov?'over':''} ${t.cap===6?'c6':''} ${(t.you||(p&&p.you))?'mine':''}" ${act?`data-a="tap" data-t="${t.id}" aria-label="${t.id}: ${act}"`:'disabled'}><b>${t.id}</b><span class="seats">${Array.from({length:t.cap},(_,i)=>`<i class="${t.status==='occupied'&&i<t.size?'f':''}"></i>`).join('')}</span><small>${sub}</small></button>`};
+  const qcol=b=>{const list=c.queue.filter(p=>bucket(p.size)===b&&ACTIVE.includes(p.status)).sort((x,y)=>x.joinedAt-y.joinedAt);
+    return `<div class="qcol"><h4>${bl(b)} people <span>${list.length} in line</span></h4>${list.length?list.map(p=>{const e=p.status==='waiting'?est(c,p):0;return `<div class="qi ${p.you?'me':''}"><span class="n">${esc(p.name)} · ${p.size}${p.you?' (you)':''}</span><span class="t">${S.now-p.joinedAt} min</span><span class="tags">${p.status!=='waiting'?`<span class="tag call">${p.status==='onway'?'On the way':'Called'} · ${p.tables.join('+')}</span>`:`<span class="tag">ready ~${hm(S.now+e)}</span>`}<span class="tag">${p.walk?'walk-in':'app'}</span>${p.flex?'<span class="tag flex">flexible</span>':''}${p.skips?`<span class="tag skip">passed over ${p.skips}×</span>`:''}${!p.you&&p.status==='waiting'?`<button class="tag rm" data-a="rm" data-p="${p.id}" aria-label="Remove ${esc(p.name)}: left the line">Left the line</button>`:''}</span></div>`}).join(''):'<p class="empty">No one waiting</p>'}</div>`};
+  let spot='';
+  if(mine){const e=mine.status==='waiting'?est(c,mine):0;
+    spot=`<div class="spot"><div><div class="sub">App guest you're following</div><b>${esc(mine.name)}</b> · group of ${mine.size} · ${mine.status==='waiting'?`#${posOf(c,mine)} in ${bl(bucket(mine.size))} queue`:mine.status==='onway'?'on the way':'called'}</div><div style="text-align:right"><div class="big">${mine.status==='waiting'?`${wtxt(e)} · ~${hm(S.now+e)}`:`Table ${mine.tables.join('+')}`}</div><div class="sub">${mine.status==='waiting'?'estimated table ready':'held until '+hm(mine.calledAt+GRACE+(mine.ext?EXT:0))}</div></div></div>`}
+  $('#hostBody').innerHTML=`<div class="sws">${sw('auto',S.auto,'Autopilot: call best match')}${sw('pause',c.paused,'Pause remote joining',true)}</div>
+  ${spot}<div class="kpis">${k.map(x=>`<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+  <div class="hsec"><h3>Floor plan <span>Tap a seated table when it's cleared</span></h3><div class="legend"><span><i style="background:var(--grn)"></i>Free</span><span><i style="background:#f2b44d"></i>Held for called group</span><span><i style="background:var(--acc)"></i>Reserved for a booking</span><span><i style="background:#5a5a62"></i>Seated (dots = guests)</span><span><i style="background:#d8d8dd"></i>Cleaning</span></div>
+  <div class="floor">${c.tables.map(tile).join('')}</div></div>
+  <div class="two"><div class="hsec"><h3>${S.auto?'Autopilot is calling':'Next calls to approve'}</h3><div class="card">
+    ${S.auto?'<p class="empty">Each free table goes to the best-matched group automatically. Turn off autopilot to approve calls yourself.</p>':sug.length?sug.map(m=>`<div class="sg"><p><b>${m.ts.map(t=>t.id).join('+')}</b> (${m.ts.reduce((a,t)=>a+t.cap,0)} seats) → ${esc(m.p.name)}, ${m.p.size} people, waited ${S.now-m.p.joinedAt} min<br><span class="why">${m.why}</span></p><button class="hb am" data-a="call" data-p="${m.p.id}" data-t="${m.ts.map(t=>t.id).join(',')}">Call</button></div>`).join(''):(()=>{const fr=c.tables.filter(t=>t.status==='free');return fr.length?`<p class="empty">${fr.map(t=>t.id).join(', ')} ${fr.length>1?'are':'is'} free, but no waiting group fits ${fr.length>1?'them':'it'} yet. Larger groups get pushed-together tables after ${PUSH} min of waiting.</p>`:'<p class="empty">No free table right now. Calls appear as tables are cleared.</p>'})()}</div></div>
+    <div class="hsec"><h3>Add a walk-in <span>group size</span></h3><div class="card"><div class="walk">${[1,2,3,4,5,6].map(s=>`<button class="hb" data-a="walkin" data-s="${s}">${s}</button>`).join('')}</div><p class="empty" style="margin-top:6px">Walk-ins join the same queue as app users, in time order.</p></div></div></div>
+  <div class="hsec"><h3>Bookings today <span>from Dineout, District and phone · protected from one average stay before their time, released ${RLATE} min after</span></h3><div class="card">
+    ${c.res.filter(r=>r.status!=='cancelled').slice(0,8).map(r=>`<div class="rv"><b>${hm(r.at)}</b><span>${esc(r.name)} · ${r.size} people<small>${r.src}</small></span><span class="rs ${r.status}">${{upcoming:protOpen(r)?'Protected':'Upcoming',waitTable:r.arrived?'Here · next table':'Finding a table',held:'Table '+r.tables.join('+')+' kept',short:'Table lent',seated:'Seated',noshow:'No-show'}[r.status]}</span><span class="rb">${r.status==='held'&&!r.arrived&&r.at-S.now>=SHORTMIN?`<button class="hb" data-a="short" data-r="${r.id}">Short-seat until ${hm(r.at-3)}</button>`:''}${r.status==='held'?`<button class="hb" data-a="resin" data-r="${r.id}">Arrived</button>`:''}</span>${r.why&&RLIVE.includes(r.status)?`<em class="rwhy">${esc(r.why)}</em>`:''}</div>`).join('')||'<p class="empty">No bookings today</p>'}
+    <p class="empty" style="margin:8px 0 0">A free table goes to the queue only if another table of that size is forecast to free before each protected booking. Otherwise it's kept, with the reason shown.</p>
+    <button class="hb ex" data-a="scen">Try the example: café full, one 4-seater frees, booking for 4 in 20 min</button>
+    <div class="radd"><span>Add a booking</span><div class="walk">${[2,4,6].map(n=>`<button class="hb ${S.rf.size===n?'on':''}" data-a="rfs" data-v="${n}">${n} ppl</button>`).join('')}</div><div class="walk">${[15,30,60].map(m=>`<button class="hb ${S.rf.mins===m?'on':''}" data-a="rfm" data-v="${m}">in ${m} min</button>`).join('')}</div><button class="hb am" data-a="radd">Add</button></div></div></div>
+  <div class="hsec"><h3>Queues by group size</h3><div class="queues">${[2,4,6].map(qcol).join('')}</div></div>
+  <div class="hsec" style="margin:0"><h3>Recent activity</h3><ul class="log">${c.log.map(l=>`<li><b>${hm(l.t)}</b>${esc(l.text)}</li>`).join('')||'<li>Nothing yet</li>'}</ul></div>`}
+
+function render(){$('#clock').textContent='Sat '+fmt(S.now);if($('#hostClock'))$('#hostClock').textContent='Sat '+fmt(S.now);$('#play').textContent=S.playing?'Pause':'Play';$('#speed').value=S.speed;if($('#hostCafe'))$('#hostCafe').value=S.host;renderPhone();renderHost()}
+
+/* ---------- comparison ---------- */
+function sim(policy,sd){
+  const r=makeRng(sd),rint=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const T=[];for(const [cap,k] of LAYOUTS.brew)for(let i=0;i<k;i++)T.push({cap,st:'occ',size:Math.max(1,cap-rint(0,1)),end:rint(2,AVG[cap]),cl:0,hold:0,hp:null});
+  const seats=T.reduce((a,t)=>a+t.cap,0);let Q=[],uS=0,guests=0,waits=[],big=[];
+  for(let m=0;m<180;m++){
+    if(r()<.34)Q.push({size:randSize(r),j:m});
+    for(const t of T){
+      if(t.st==='occ'&&m>=t.end){t.st='cln';t.cl=m+CLEAN}
+      else if(t.st==='cln'&&m>=t.cl)t.st='free';
+      else if(t.st==='hold'&&m>=t.hold){t.st='occ';t.size=t.hp.size;t.end=m+AVG[bucket(t.hp.size)]+rint(-8,8);guests+=t.hp.size}}
+    for(const t of T.filter(t=>t.st==='free').sort((a,b)=>a.cap-b.cap)){
+      const p=policy==='fifo'?Q.find(q=>q.size<=t.cap):(Q.find(q=>bucket(q.size)===t.cap)||Q.find(q=>q.size<=t.cap));
+      if(p){Q.splice(Q.indexOf(p),1);t.st='hold';t.hold=m+3;t.hp=p;waits.push(m-p.j);if(p.size>=5)big.push(m-p.j)}}
+    uS+=T.reduce((a,t)=>a+(t.st==='occ'?t.size:0),0)/seats}
+  return {util:uS/180,guests,wait:avg(waits),big:avg(big)}}
+let cmpBase=101;
+function renderCmp(){
+  const agg=pol=>{const rs=[];for(let i=0;i<20;i++)rs.push(sim(pol,cmpBase+i*7919));return {util:avg(rs.map(x=>x.util)),guests:avg(rs.map(x=>x.guests)),wait:avg(rs.map(x=>x.wait)),big:avg(rs.map(x=>x.big))}};
+  const f=agg('fifo'),m=agg('match');
+  const rows=[['Average seats filled',f.util*100,m.util*100,'%',100],['Guests seated in 3 hours',f.guests,m.guests,'',Math.max(f.guests,m.guests)*1.1],['Average wait, all groups',f.wait,m.wait,' min',Math.max(f.wait,m.wait)*1.2],['Average wait, groups of 5–6',f.big,m.big,' min',Math.max(f.big,m.big)*1.2]];
+  $('#cmpBars').innerHTML=rows.map(r=>`<div class="metric"><h4>${r[0]}</h4>${[['Queue order',r[1],''],['Size-matched',r[2],'m']].map(b=>`<div class="bar ${b[2]}"><span>${b[0]}</span><span class="tr"><span class="fl" style="width:${Math.min(100,b[1]/r[4]*100).toFixed(1)}%"></span></span><span class="v">${Math.round(b[1])}${r[3]}</span></div>`).join('')}</div>`).join('');
+  const lift=(m.guests/f.guests-1)*100;
+  $('#cmpNote').textContent=`Average of 20 simulated 3-hour rushes. Size-matching filled ${Math.round(f.util*100)}% → ${Math.round(m.util*100)}% of seats and seated ${lift>=0?lift.toFixed(0)+'% more':Math.abs(lift).toFixed(0)+'% fewer'} guests. ${m.big>f.big?'The trade-off: groups of 5–6 wait longer, which is why the app adds a fairness rule and pushes tables together.':'Groups of 5–6 also wait less, because 6-seaters stop going to pairs. Small groups can feel passed over, so the app shows separate queues and a fairness rule.'}`}
+
+/* ---------- controls ---------- */
+function syncHost(id){S.host=id;if($('#hostCafe'))$('#hostCafe').value=id}
+let timer=null;
+function runTimer(){clearInterval(timer);timer=null;if(S.playing&&S.leader===ID)timer=setInterval(()=>{tick();render();pub()},S.speed)}
+function setPlay(on){S.playing=on;S.leader=on?ID:null;runTimer();render()}
+function act(b){
+  const a=b.dataset.a,p=youP();
+  if(a==='psz'){S.form.size=+b.dataset.v;return updCafe()}
+  if(a==='flead'){S.form.lead=+b.dataset.v;$('#leadF').dataset.sig='';return updCafe()}
+  if(a==='flex'){S.form.flex=!S.form.flex;return updCafe()}
+  if(a==='tab'){const t=b.dataset.t;if(t==='alerts')return act({dataset:{a:'bell'}});S.nc=false;renderNC();if(t==='explore'){S.view='list';S.confirm=false}else{const y=youP();if(youActive()){S.view='status';syncHost(S.you.c)}else if(!(y&&['done','noshow'].includes(S.view)))S.view='noq'}return render()}
+  if(a==='bell'){S.seen=S.unread;S.nc=true;S.unread=0;TQ=[];$('#toast').classList.remove('show');renderNC();return updSbar()}
+  if(a==='ncClose'){S.nc=false;return renderNC()}
+  if(a==='play')return setPlay(!S.playing);
+  if(a==='step'){for(let i=0;i<5;i++)tick();return render()}
+  if(a==='reset'){setPlay(false);init();TQ=[];toasted=-1;renderNC();return render()}
+  if(a==='loc'){S.loc=b.dataset.l;return renderPhone()}
+  if(a==='open'){S.vc=b.dataset.c;S.view='cafe';S.form.lead=null;syncHost(S.vc);return render()}
+  if(a==='list'){S.view='list';S.confirm=false;return renderPhone()}
+  if(a==='mine'){S.view='status';syncHost(S.you.c);return render()}
+  if(a==='inc'||a==='dec'){S.form.size=Math.min(6,Math.max(1,S.form.size+(a==='inc'?1:-1)));return updCafe()}
+  if(a==='join'){const c=cafe(S.vc);if(joinBlock(c))return;S.form.size=Math.min(6,S.form.size);
+    S.form.name=($('#jn').value||'Guest').trim().slice(0,20);
+    const q=addParty(c,S.form.size,{you:true,name:S.form.name,flex:S.form.flex,lead:S.form.lead||0});
+    S.you={c:c.id,id:q.id};S.view='status';syncHost(c.id);log(c,`${q.name} (${q.size}) joined from the app`);
+    msg(`<b>You're in the queue at ${esc(c.name)}.</b> Table ready around ${fmt(S.now+q.est0)} (${wtxt(q.est0)}).${q.lead?` We'll alert you ${q.lead} min before.`:' Head over now.'}`);return render()}
+  if(a==='lead'&&p){p.lead=+b.dataset.v;return renderPhone()}
+  if(a==='ysz'&&p){const n=Math.min(6,Math.max(1,p.size+ +b.dataset.d));if(n!==p.size){p.size=n;p.lead=Math.min(p.lead,leadOpts(est(cafe(S.you.c),p)).pop()||0);log(cafe(S.you.c),`${p.name} changed group size to ${n}`)}return render()}
+  if(a==='cancel'){S.confirm=true;return renderPhone()}
+  if(a==='cancelNo'){S.confirm=false;return renderPhone()}
+  if(a==='cancelYes'&&p){p.status='cancelled';log(cafe(S.you.c),`${p.name} left the queue`);S.confirm=false;S.you=null;S.view='list';return render()}
+  if(a==='onway'&&p){p.status='onway';log(cafe(S.you.c),`${p.name} is on the way`);return render()}
+  if(a==='ext'&&p&&!p.ext){p.ext=true;log(cafe(S.you.c),`${p.name} asked for 5 more minutes`);msg(`<b>5 more minutes added.</b> Your table is held until ${fmt(p.calledAt+GRACE+EXT)}.`);return render()}
+  if(a==='arrive'&&p){seat(cafe(S.you.c),p);return render()}
+  if(a==='again'){S.you=null;S.view='list';return render()}
+  if(a==='auto'){S.auto=!S.auto;return renderHost()}
+  if(a==='pause'){const c=cafe(S.host);c.paused=!c.paused;log(c,c.paused?'Remote joining paused':'Remote joining resumed');return render()}
+  if(a==='rm'){const c=cafe(S.host),q=c.queue.find(x=>x.id===+b.dataset.p);if(q&&q.status==='waiting'){q.status='cancelled';log(c,`${q.name} removed: left the line without telling`)}return render()}
+  if(a==='resin'){const c=cafe(S.host),r=c.res.find(x=>x.id===+b.dataset.r);if(r&&r.status==='held'){r.arrived=true;seatRes(c,r)}return render()}
+  if(a==='scen'){const c=cafe(S.host),fours=c.tables.filter(t=>t.cap===4&&!t.res&&!t.shortFor&&t.status!=='held');
+    fours.forEach((t,i)=>{t.status='occupied';t.size=Math.max(t.size||0,3);t.expAt=S.now+42+i*3;t.endAt=t.expAt});if(fours[0])fours[0].status='free';
+    const r=addRes(c,S.now+20,4,'Dineout','Mehta family');r.off=ri(-2,3);r.miss=false;
+    for(let i=0;i<2;i++)addParty(c,4,{walk:true});
+    log(c,`Example: every 4-seater busy for 40+ min, ${fours[0]?fours[0].id:'one'} frees now, booking for 4 at ${hm(r.at)}`);
+    if(!S.playing)stepRes(c);return render()}
+  if(a==='short'){const c=cafe(S.host),r=c.res.find(x=>x.id===+b.dataset.r);if(r){const o=shortSeat(c,r);if(o==='none')log(c,'No walk-in group waiting to short-seat');if(o==='gap')log(c,`Too close to ${hm(r.at)} to short-seat`)}return render()}
+  if(a==='rfs'){S.rf.size=+b.dataset.v;return renderHost()}
+  if(a==='rfm'){S.rf.mins=+b.dataset.v;return renderHost()}
+  if(a==='radd'){const c=cafe(S.host),r=addRes(c,S.now+S.rf.mins,S.rf.size,'Phone');log(c,`Booking added: ${r.name} (${r.size}) at ${hm(r.at)}`);return render()}
+  if(a==='walkin'){const c=cafe(S.host),q=addParty(c,+b.dataset.s,{walk:true});log(c,`Walk-in ${q.name} (${q.size}) added at the door`);return render()}
+  if(a==='tap'){const t=cafe(S.host).tables.find(x=>x.id===b.dataset.t);
+    if(t.status==='occupied'){t.status='cleaning';t.cleanUntil=S.now+CLEAN;t.size=0;t.you=false}else if(t.status==='cleaning')t.status='free';return render()}
+  if(a==='call'){const c=cafe(S.host),q=c.queue.find(x=>x.id===+b.dataset.p),ts=b.dataset.t.split(',').map(id=>c.tables.find(t=>t.id===id));
+    if(q&&q.status==='waiting'&&ts.every(t=>t.status==='free'))call(c,q,ts,'approved by host');return render()}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&e.button===0){e.preventDefault();act(b);pub()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&e.detail===0){act(b);pub()}});
+document.addEventListener('change',e=>{if(e.target.id==='jf'){S.form.flex=e.target.checked;updCafe()}if(e.target.id==='jl')S.form.lead=+e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='jn')S.form.name=e.target.value});
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;if(S.playing)setPlay(true);pub()});
+if($('#hostCafe')){$('#hostCafe').innerHTML=CAFES.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+$('#hostCafe').addEventListener('change',e=>{const v=e.target.value;S.host=v;S.confirm=false;if(youActive()&&S.you.c===v){S.vc=v;S.view='status'}else if(!(S.view==='cafe'&&S.vc===v)){S.vc=v;S.view='cafe';S.form.lead=null}render();pub()})}
+
+/* ---------- same-browser sync between the diner app and the café app ----------
+   Both apps run the same engine. Every change is written to localStorage and
+   broadcast on a BroadcastChannel, so the other app (same origin, same browser)
+   redraws instantly. Only one tab, the "leader", runs the clock. */
+var TQ=[],toasted=-1;
+const ID=Math.random().toString(36).slice(2),KEY='tableq-demo-v1';
+const LOCAL=D?['form','nc','seen','confirm']:['rf'];
+const bc='BroadcastChannel' in window?new BroadcastChannel('tableq-demo'):null;
+let lastFrom=0;
+function pub(){const p={S,C,seed:SEED,from:ID,at:Date.now()};
+  try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}
+  if(bc)bc.postMessage(p)}
+function adopt(p,first){
+  const keep={};if(S&&!first)LOCAL.forEach(k=>keep[k]=S[k]);
+  const before=toasted;
+  S=p.S;C=p.C;SEED=p.seed;Object.assign(S,keep);
+  if(D){if(!S.msgs.length)toasted=-1;
+    else if(first)toasted=S.msgs[0].id;
+    else{S.msgs.filter(m=>m.id>before).reverse().forEach(m=>TQ.push(m));toasted=S.msgs[0].id;pumpToast()}
+    renderNC()}
+  runTimer();render()}
+function recv(p){if(!p||p.from===ID)return;lastFrom=Date.now();adopt(p,false)}
+if(bc)bc.onmessage=e=>recv(e.data);
+else addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{recv(JSON.parse(e.newValue))}catch(x){}});
+/* leader hand-over: if the tab running the clock goes quiet or closes, another takes over */
+function claim(){if(S.playing&&S.leader!==ID){S.leader=ID;runTimer();pub()}}
+setInterval(()=>{if(S.playing&&S.leader!==ID&&Date.now()-lastFrom>2500+Math.random()*1500)claim()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)claim()});
+addEventListener('pagehide',()=>{if(S.playing&&S.leader===ID){S.leader=null;pub()}});
+/* start: pick up where the other app is, or begin a fresh Saturday */
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(saved&&saved.S&&saved.C){if(Date.now()-saved.at>4000&&saved.S.playing){saved.S.playing=false;saved.S.leader=null}adopt(saved,true);lastFrom=Date.now()}
+else{init();render();renderNC();pub()}
+
+}
+</script>
+</body>
+</html>
