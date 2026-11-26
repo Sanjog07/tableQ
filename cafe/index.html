@@ -486,12 +486,17 @@ function log(c,t){c.log.unshift({t:S.now,text:t});c.log=c.log.slice(0,6)}
 function msg(text){const m={t:S.now,text,id:S.msgs.length};S.msgs.unshift(m);S.unread++;if(D){TQ.push(m);toasted=m.id}pumpToast();updSbar();if(S.nc)renderNC()}
 
 function avail(t){if(t.status==='free')return 0;if(t.status==='cleaning')return Math.max(0,t.cleanUntil-S.now);if(t.status==='held')return 5+AVG[t.cap]+CLEAN;if(t.status==='reserved'||t.shortFor)return Math.max(0,t.resAt-S.now)+AVG[t.cap]+CLEAN;return (S.now>=t.expAt?5:t.expAt-S.now)+CLEAN}
-function estPos(c,b,pos,flex){
-  const ts=c.tables.filter(t=>t.cap===b).map(avail).sort((x,y)=>x-y),n=ts.length;
-  let e=ts[(pos-1)%n]+Math.floor((pos-1)/n)*(AVG[b]+CLEAN);
-  if(flex)e*=.85;return Math.max(0,Math.round(e))}
 const posOf=(c,p)=>waiting(c).filter(q=>bucket(q.size)===bucket(p.size)).indexOf(p)+1;
-function withRes(c,b,pos,flex){const e0=estPos(c,b,pos,flex),k=resAhead(c,b,e0);return k?estPos(c,b,pos+k,flex):e0}
+/* wait estimate with bookings: list every upcoming moment a table of this size frees, give each booking
+   the slot the seating rules would really give it, and the queue gets the slots that are left, in order */
+function withRes(c,b,pos,flex){
+  const ts=c.tables.filter(t=>t.cap===b),rs=c.res.filter(r=>bucket(r.size)===b&&(r.status==='upcoming'||r.status==='waitTable')).sort((x,y)=>x.at-y.at);
+  const K=Math.ceil((pos+rs.length)/ts.length)+1,sl=[];
+  ts.forEach(t=>{const a=avail(t);for(let k=0;k<K;k++)sl.push(a+k*(AVG[b]+CLEAN))});sl.sort((x,y)=>x-y);
+  for(const r of rs){const at=r.at-S.now;let i=0;
+    if(r.status!=='waitTable'){i=sl.findIndex(x=>x>=at-RHOLD);if(i<0)i=sl.length-1;else if(sl[i]>at-5&&i>0)i--}
+    sl.splice(i,1)}
+  let e=sl[pos-1];if(flex)e*=.85;return Math.max(0,Math.round(e))}
 function est(c,p){const n=posOf(c,p);return withRes(c,bucket(p.size),n||waiting(c).filter(q=>bucket(q.size)===bucket(p.size)).length+1,p.flex)}
 function estNext(c,size,flex){const b=bucket(size);return withRes(c,b,waiting(c).filter(q=>bucket(q.size)===b).length+1,flex)}
 
@@ -500,7 +505,6 @@ const RLIVE=['upcoming','waitTable','held','short'];
 const SHORTMIN=18;
 function freeAt(t){if(t.status==='occupied')return (S.now>=t.expAt?S.now+5:t.expAt)+CLEAN;if(t.status==='cleaning')return t.cleanUntil;if(t.status==='held')return S.now+5+AVG[t.cap]+CLEAN;return Infinity}
 const protOpen=r=>S.now>=r.at-AVG[bucket(r.size)];
-function resAhead(c,b,e){return c.res.filter(r=>bucket(r.size)===b&&(r.status==='upcoming'||r.status==='waitTable')&&r.at-AVG[b]<=S.now+e).length}
 /* would giving away a free table leave a protected booking with nowhere to sit? */
 function needsHold(c,r){const cap=bucket(r.size);
   const comp=c.res.filter(x=>(x.status==='upcoming'||x.status==='waitTable')&&bucket(x.size)===cap&&x.at<=r.at&&protOpen(x)).sort((a,b)=>a.at-b.at);
